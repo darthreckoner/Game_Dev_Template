@@ -26,6 +26,8 @@ Versions: Godot 4.7.2, Forward+, Jolt, Windows, unless a row says otherwise.
 | A file list written by Python on Windows has CRLF endings, so `xargs git add` stages nothing. | Strip `\r` or pass paths with `git add --pathspec-from-file`. | BE, `docs/process/retro-2026-11-21.md` L15; T-291 |
 | `git worktree remove` fails half-way when the calling shell's current folder is inside the worktree. | Leave the folder before removing it. | BE, `docs/process/retro-2026-11-21.md` L15; T-291 |
 | In a reused check folder, `git clean` removes textures the import cache still lists as imported, giving false test failures; leftover untracked files block the next checkout. | Delete `.godot` together with any `git clean`, re-import, and confirm the checkout applied before starting a run. | BE, `docs/process/retro-2026-11-21.md` L26; T-270, T-276 merges |
+| A seeded import cache can omit ignored textures extracted beside a GLB. | In a disposable checkout, verify the dependent textures resolve after seeding and compare with a plain import if they fail. | Backcountry Expedition, T-378, friction log 2026-12-02. |
+| A resource tuning file can hold typed vectors that a JSON decoder rejects. | Read typed resource values through the engine or handle the supported value types explicitly in offline tooling. | Backcountry Expedition T-348, friction log 2026-12-01, Vector2 and Vector4 entries broke three capture runners. |
 
 ## Headless testing and scenarios
 
@@ -61,10 +63,7 @@ Versions: Godot 4.7.2, Forward+, Jolt, Windows, unless a row says otherwise.
 | A successful process exit can measure a paused game or a decorated window smaller than the required viewport. | For each qualifying interval, verify actual window/viewport/texture dimensions and render scale; reject pauses and require the intended physics progress and travel. Keep invalid invocations as diagnostics. | BE, `docs/captures/T-044/diagnostics/FRICTION.md`, 1920x1061 preflights and paused C2 invocation |
 | Serializing every headless check behind the rendering lock creates a queue even when isolated checks can share the machine. | Permit bounded headless concurrency only after per-step user data, artifacts, timeout/child cleanup and serial/parallel verdict equivalence are verified. Keep rendering, GPU timing and native-audio qualification exclusive; synchronize wrapper versions across worktrees. | BE, `docs/captures/T-107/REPORT.md` and `T-110/REPORT.md`: sandboxed engine slots and equivalent verdicts; old-wrapper transition and import churn remain documented limitations. |
 | The engine lock does not cover non-Godot GPU users; a Blender process at 97% GPU spoiled a cost run without warning. Means over 240 frames swung 1.8 ms where medians of 300 frames over 4 interleaved rounds held to 0.03 ms. | Check GPU load before timing, and report medians of interleaved rounds. | BE, `docs/process/retro-2026-11-21.md` L18; T-279, T-277 |
-
 | The GPU timestamp unit can differ from the documentation for the engine version. On Godot 4.7.2 the measured timestamps were nanoseconds. | Check the conversion against a frame of known duration before reporting pass costs. For that measured backend divide nanoseconds by 1,000,000 for milliseconds. | Backcountry Expedition, T-380 capture report, 2026-12-01. |
-| A seeded import cache can omit ignored textures extracted beside a GLB. | In a disposable checkout, verify the dependent textures resolve after seeding and compare with a plain import if they fail. | Backcountry Expedition, T-378, friction log 2026-12-02. |
-| A resource tuning file can hold typed vectors that a JSON decoder rejects. | Read typed resource values through the engine or handle the supported value types explicitly in offline tooling. | Backcountry Expedition T-348, friction log 2026-12-01, Vector2 and Vector4 entries broke three capture runners. |
 
 ## Rendering
 
